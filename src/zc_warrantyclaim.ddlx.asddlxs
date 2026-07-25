@@ -1,0 +1,84 @@
+@Metadata.layer: #CORE
+@UI: {
+  headerInfo: {
+    typeName: 'Warranty Claim',
+    typeNamePlural: 'Warranty Claims',
+    title: { type: #STANDARD, value: 'ClaimID' },
+    description: { value: 'CustomerName' }
+  }
+}
+annotate entity ZC_WarrantyClaim with
+{
+  @UI.facet: [
+    { id: 'ClaimDetail',
+      purpose: #STANDARD,
+      type: #IDENTIFICATION_REFERENCE,
+      label: 'Claim Details',
+      position: 10 },
+    { id: 'ItemFacet',
+      purpose: #STANDARD,
+      type: #LINEITEM_REFERENCE,
+      label: 'Items',
+      position: 20,
+      targetElement: '_Item' }
+  ]
+
+  @UI.hidden: true
+  ClaimUUID;
+
+  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
+         identification: [ { position: 10 } ],
+         selectionField: [ { position: 10 } ] }
+  @EndUserText.label: 'Claim ID'
+  ClaimID;
+
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ],
+         selectionField: [ { position: 20 } ] }
+  @EndUserText.label: 'Vehicle ID (VIN)'
+  VehicleID;
+
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ] }
+  @EndUserText.label: 'Customer'
+  CustomerName;
+
+  @UI: { lineItem: [ { position: 40, importance: #MEDIUM } ],
+         identification: [ { position: 40 } ],
+         selectionField: [ { position: 30 } ] }
+  @EndUserText.label: 'Claim Date'
+  ClaimDate;
+
+  @UI: { identification: [ { position: 50 } ] }
+  @EndUserText.label: 'Purchase Date'
+  PurchaseDate;
+
+  @UI: { identification: [ { position: 60 } ] }
+  @EndUserText.label: 'Description'
+  Description;
+
+  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+         identification: [ { position: 70 } ] }
+  @EndUserText.label: 'Total Amount'
+  TotalAmount;
+
+  @UI: { identification: [ { position: 80 } ] }
+  @EndUserText.label: 'Currency'
+  CurrencyCode;
+
+  @UI: { lineItem: [ { position: 60, importance: #HIGH } ],
+         identification: [ { position: 90 } ] }
+  @EndUserText.label: 'Status'
+  OverallStatus;
+
+  @UI.hidden: true
+  CreatedBy;
+  @UI.hidden: true
+  CreatedAt;
+  @UI.hidden: true
+  LastChangedBy;
+  @UI.hidden: true
+  LastChangedAt;
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

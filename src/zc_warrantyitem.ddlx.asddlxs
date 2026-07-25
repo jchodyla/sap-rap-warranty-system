@@ -1,0 +1,59 @@
+@Metadata.layer: #CORE
+@UI: {
+  headerInfo: {
+    typeName: 'Item',
+    typeNamePlural: 'Items',
+    title: { type: #STANDARD, value: 'PartNumber' }
+  }
+}
+annotate entity ZC_WarrantyItem with
+{
+  @UI.facet: [
+    { id: 'ItemDetail',
+      purpose: #STANDARD,
+      type: #IDENTIFICATION_REFERENCE,
+      label: 'Item Details',
+      position: 10 }
+  ]
+
+  @UI.hidden: true
+  ItemUUID;
+  @UI.hidden: true
+  ParentUUID;
+
+  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
+         identification: [ { position: 10 } ] }
+  @EndUserText.label: 'Item No.'
+  ItemID;
+
+  @UI: { lineItem: [ { position: 20, importance: #HIGH } ],
+         identification: [ { position: 20 } ] }
+  @EndUserText.label: 'Part Number'
+  PartNumber;
+
+  @UI: { lineItem: [ { position: 30, importance: #HIGH } ],
+         identification: [ { position: 30 } ] }
+  @EndUserText.label: 'Part Description'
+  PartDescription;
+
+  @UI: { lineItem: [ { position: 40, importance: #MEDIUM } ],
+         identification: [ { position: 40 } ] }
+  @EndUserText.label: 'Quantity'
+  Quantity;
+
+  @UI: { identification: [ { position: 50 } ] }
+  @EndUserText.label: 'Unit'
+  QuantityUnit;
+
+  @UI: { lineItem: [ { position: 50, importance: #HIGH } ],
+         identification: [ { position: 60 } ] }
+  @EndUserText.label: 'Amount'
+  ItemAmount;
+
+  @UI: { identification: [ { position: 70 } ] }
+  @EndUserText.label: 'Currency'
+  CurrencyCode;
+
+  @UI.hidden: true
+  LocalLastChangedAt;
+}

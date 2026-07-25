@@ -1,0 +1,5 @@
+@EndUserText.label: 'Service Definition for Warranty Claim'
+define service ZUI_WarrantyClaim_O4 {
+  expose ZC_WarrantyClaim as Claim;
+  expose ZC_WarrantyItem  as Item;
+}
