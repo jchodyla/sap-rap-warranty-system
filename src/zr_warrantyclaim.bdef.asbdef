@@ -1,0 +1,79 @@
+managed implementation in class zbp_r_warrantyclaim unique;
+strict ( 2 );
+
+define behavior for ZR_WarrantyClaim alias Claim
+persistent table zwarranty_claim
+lock master
+authorization master ( instance )
+etag master LocalLastChangedAt
+{
+  create;
+  update;
+  delete;
+  association _Item { create; }
+
+  field ( readonly )
+    ClaimUUID,
+    TotalAmount,
+    OverallStatus,
+    CreatedBy,
+    CreatedAt,
+    LastChangedBy,
+    LastChangedAt,
+    LocalLastChangedAt;
+
+  field ( numbering : managed ) ClaimUUID;
+
+  field ( mandatory )
+    ClaimID,
+    VehicleID,
+    CustomerName,
+    ClaimDate;
+
+  mapping for zwarranty_claim
+  {
+    ClaimUUID          = claim_uuid;
+    ClaimID            = claim_id;
+    VehicleID          = vehicle_id;
+    CustomerName       = customer_name;
+    ClaimDate          = claim_date;
+    PurchaseDate       = purchase_date;
+    Description        = description;
+    TotalAmount        = total_amount;
+    CurrencyCode       = currency_code;
+    OverallStatus      = overall_status;
+    CreatedBy          = created_by;
+    CreatedAt          = created_at;
+    LastChangedBy      = last_changed_by;
+    LastChangedAt      = last_changed_at;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+}
+
+define behavior for ZR_WarrantyItem alias Item
+persistent table zwarranty_item
+lock dependent by _Claim
+authorization dependent by _Claim
+etag master LocalLastChangedAt
+{
+  update;
+  delete;
+  association _Claim;
+
+  field ( readonly ) ItemUUID, ParentUUID;
+  field ( numbering : managed ) ItemUUID;
+
+  mapping for zwarranty_item
+  {
+    ItemUUID           = item_uuid;
+    ParentUUID         = parent_uuid;
+    ItemID             = item_id;
+    PartNumber         = part_number;
+    PartDescription    = part_description;
+    Quantity           = quantity;
+    QuantityUnit       = quantity_unit;
+    ItemAmount         = item_amount;
+    CurrencyCode       = currency_code;
+    LocalLastChangedAt = local_last_changed_at;
+  }
+}

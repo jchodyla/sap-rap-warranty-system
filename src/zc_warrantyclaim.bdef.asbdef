@@ -1,0 +1,19 @@
+projection;
+strict ( 2 );
+
+define behavior for ZC_WarrantyClaim alias Claim
+{
+  use create;
+  use update;
+  use delete;
+
+  use association _Item { create; }
+}
+
+define behavior for ZC_WarrantyItem alias Item
+{
+  use update;
+  use delete;
+
+  use association _Claim;
+}
