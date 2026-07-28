@@ -32,6 +32,8 @@ etag master LocalLastChangedAt
     CustomerName,
     ClaimDate;
 
+  determination setInitialStatus on modify { create; }
+
   draft action Resume;
   draft action Edit;
   draft action Activate optimized;
@@ -71,6 +73,8 @@ etag master LocalLastChangedAt
 
   field ( readonly ) ItemUUID, ParentUUID;
   field ( numbering : managed ) ItemUUID;
+
+  determination calculateTotalAmount on modify { create; update; }
 
   mapping for zwarranty_item
   {
