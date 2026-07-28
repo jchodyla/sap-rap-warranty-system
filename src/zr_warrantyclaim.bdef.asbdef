@@ -1,16 +1,18 @@
 managed implementation in class zbp_r_warrantyclaim unique;
 strict ( 2 );
+with draft;
 
 define behavior for ZR_WarrantyClaim alias Claim
 persistent table zwarranty_claim
-lock master
+draft table zwarranty_clm_d
+lock master total etag LastChangedAt
 authorization master ( instance )
 etag master LocalLastChangedAt
 {
   create;
   update;
   delete;
-  association _Item { create; }
+  association _Item { create; with draft; }
 
   field ( readonly )
     ClaimUUID,
@@ -29,6 +31,12 @@ etag master LocalLastChangedAt
     VehicleID,
     CustomerName,
     ClaimDate;
+
+  draft action Resume;
+  draft action Edit;
+  draft action Activate optimized;
+  draft action Discard;
+  draft determine action Prepare { }
 
   mapping for zwarranty_claim
   {
@@ -52,13 +60,14 @@ etag master LocalLastChangedAt
 
 define behavior for ZR_WarrantyItem alias Item
 persistent table zwarranty_item
+draft table zwarranty_item_d
 lock dependent by _Claim
 authorization dependent by _Claim
 etag master LocalLastChangedAt
 {
   update;
   delete;
-  association _Claim;
+  association _Claim { with draft; }
 
   field ( readonly ) ItemUUID, ParentUUID;
   field ( numbering : managed ) ItemUUID;
