@@ -4,6 +4,8 @@ CLASS lhc_item DEFINITION INHERITING FROM cl_abap_behavior_handler.
 
     METHODS calculateTotalAmount FOR DETERMINE ON MODIFY
       IMPORTING keys FOR Item~calculateTotalAmount.
+    METHODS validateAmount FOR VALIDATE ON SAVE
+      IMPORTING keys FOR Item~validateAmount.
 
 ENDCLASS.
 
@@ -60,6 +62,40 @@ CLASS lhc_item IMPLEMENTATION.
     reported = CORRESPONDING #( DEEP update_reported ).
   ENDMETHOD.
 
+  METHOD validateAmount.
+    READ ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Item
+        FIELDS ( ItemAmount Quantity PartNumber )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(items).
+
+    LOOP AT items INTO DATA(item).
+
+      IF item-ItemAmount <= 0.
+        APPEND VALUE #( %tky = item-%tky ) TO failed-item.
+        APPEND VALUE #( %tky = item-%tky
+                        %state_area = 'VALIDATE_AMOUNT'
+                        %msg = new_message_with_text(
+                                 severity = if_abap_behv_message=>severity-error
+                                 text     = 'Item amount must be greater than zero' )
+                        %element-ItemAmount = if_abap_behv=>mk-on )
+          TO reported-item.
+      ENDIF.
+
+      IF item-Quantity <= 0.
+        APPEND VALUE #( %tky = item-%tky ) TO failed-item.
+        APPEND VALUE #( %tky = item-%tky
+                        %state_area = 'VALIDATE_AMOUNT'
+                        %msg = new_message_with_text(
+                                 severity = if_abap_behv_message=>severity-error
+                                 text     = 'Quantity must be greater than zero' )
+                        %element-Quantity = if_abap_behv=>mk-on )
+          TO reported-item.
+      ENDIF.
+
+    ENDLOOP.
+  ENDMETHOD.
+
 ENDCLASS.
 
 CLASS lhc_Claim DEFINITION INHERITING FROM cl_abap_behavior_handler.
@@ -69,6 +105,10 @@ CLASS lhc_Claim DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys REQUEST requested_authorizations FOR Claim RESULT result.
     METHODS setinitialstatus FOR DETERMINE ON MODIFY
       IMPORTING keys FOR claim~setinitialstatus.
+    METHODS validatedates FOR VALIDATE ON SAVE
+      IMPORTING keys FOR claim~validatedates.
+    METHODS validatecustomer FOR VALIDATE ON SAVE
+      IMPORTING keys FOR claim~validatecustomer.
 
 ENDCLASS.
 
@@ -96,6 +136,80 @@ CLASS lhc_Claim IMPLEMENTATION.
       REPORTED DATA(update_reported).
 
     reported = CORRESPONDING #( DEEP update_reported ).
+  ENDMETHOD.
+
+  METHOD validateDates.
+    READ ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        FIELDS ( ClaimID ClaimDate PurchaseDate )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(claims).
+
+    LOOP AT claims INTO DATA(claim).
+
+      APPEND VALUE #( %tky = claim-%tky ) TO failed-claim.
+
+      IF claim-ClaimDate IS INITIAL.
+        APPEND VALUE #( %tky = claim-%tky
+                        %state_area = 'VALIDATE_DATES'
+                        %msg = new_message_with_text(
+                                 severity = if_abap_behv_message=>severity-error
+                                 text     = 'Claim date must be entered' )
+                        %element-ClaimDate = if_abap_behv=>mk-on )
+          TO reported-claim.
+        CONTINUE.
+      ENDIF.
+
+      IF claim-PurchaseDate IS NOT INITIAL AND
+         claim-ClaimDate < claim-PurchaseDate.
+        APPEND VALUE #( %tky = claim-%tky
+                        %state_area = 'VALIDATE_DATES'
+                        %msg = new_message_with_text(
+                                 severity = if_abap_behv_message=>severity-error
+                                 text     = 'Claim date cannot be before purchase date' )
+                        %element-ClaimDate = if_abap_behv=>mk-on )
+          TO reported-claim.
+        CONTINUE.
+      ENDIF.
+
+      " Warranty period: 2 years from purchase
+      IF claim-PurchaseDate IS NOT INITIAL AND
+         claim-ClaimDate > cl_abap_context_info=>get_system_date( ).
+        APPEND VALUE #( %tky = claim-%tky
+                        %state_area = 'VALIDATE_DATES'
+                        %msg = new_message_with_text(
+                                 severity = if_abap_behv_message=>severity-error
+                                 text     = 'Claim date cannot be in the future' )
+                        %element-ClaimDate = if_abap_behv=>mk-on )
+          TO reported-claim.
+        CONTINUE.
+      ENDIF.
+
+      " Valid: remove from failed
+      DELETE failed-claim WHERE %tky = claim-%tky.
+
+    ENDLOOP.
+  ENDMETHOD.
+
+  METHOD validateCustomer.
+    READ ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        FIELDS ( CustomerName )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(claims).
+
+    LOOP AT claims INTO DATA(claim).
+      IF claim-CustomerName IS INITIAL.
+        APPEND VALUE #( %tky = claim-%tky ) TO failed-claim.
+        APPEND VALUE #( %tky = claim-%tky
+                        %state_area = 'VALIDATE_CUSTOMER'
+                        %msg = new_message_with_text(
+                                 severity = if_abap_behv_message=>severity-error
+                                 text     = 'Customer name is required' )
+                        %element-CustomerName = if_abap_behv=>mk-on )
+          TO reported-claim.
+      ENDIF.
+    ENDLOOP.
   ENDMETHOD.
 
 ENDCLASS.

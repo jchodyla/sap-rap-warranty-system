@@ -34,11 +34,19 @@ etag master LocalLastChangedAt
 
   determination setInitialStatus on modify { create; }
 
+  validation validateDates on save { create; update; field ClaimDate, PurchaseDate; }
+  validation validateCustomer on save { create; update; field CustomerName; }
+
   draft action Resume;
   draft action Edit;
   draft action Activate optimized;
   draft action Discard;
-  draft determine action Prepare { }
+  draft determine action Prepare
+  {
+    validation validateDates;
+    validation validateCustomer;
+    validation Item~validateAmount;
+  }
 
   mapping for zwarranty_claim
   {
@@ -75,6 +83,8 @@ etag master LocalLastChangedAt
   field ( numbering : managed ) ItemUUID;
 
   determination calculateTotalAmount on modify { create; update; }
+
+  validation validateAmount on save { create; update; field ItemAmount, Quantity; }
 
   mapping for zwarranty_item
   {
