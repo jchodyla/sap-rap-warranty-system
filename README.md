@@ -246,10 +246,13 @@ The workflow is therefore enforced by the business object itself, not by the UI.
 No JavaScript, no UI5 views, no controllers were written. The entire user interface is generated at runtime by SAP Fiori Elements from the OData metadata and the UI annotations in the metadata extensions.
 
 **List Report** - filter bar (Claim ID, Vehicle ID, Claim Date, Editing Status), sortable and configurable columns, Create/Delete, and the three workflow actions available on selected rows.
+![List Report](docs/list-report.png)
 
 **Object Page** - header showing Claim ID and customer, a *Claim Details* section, a nested *Items* table, draft-aware Edit/Save/Cancel, and status-dependent action buttons.
+![Object Page](docs/object-page.png)
 
 **Draft handling** - clicking *Edit* creates a private working copy. Unsaved changes survive closing the browser and reappear via the *Editing Status* filter. Validations fire on save; the record is only activated once it passes.
+![Validation](docs/validation.png)
 
 ---
 
