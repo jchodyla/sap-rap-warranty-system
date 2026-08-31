@@ -26,8 +26,14 @@ annotate entity ZC_WarrantyClaim with
   @UI.hidden: true
   ClaimUUID;
 
-  @UI: { lineItem: [ { position: 10, importance: #HIGH } ],
-         identification: [ { position: 10 } ],
+  @UI: { lineItem: [ { position: 10, importance: #HIGH },
+                     { type: #FOR_ACTION, dataAction: 'submitClaim',  label: 'Submit' },
+                     { type: #FOR_ACTION, dataAction: 'approveClaim', label: 'Approve' },
+                     { type: #FOR_ACTION, dataAction: 'rejectClaim',  label: 'Reject' } ],
+         identification: [ { position: 10 },
+                     { type: #FOR_ACTION, dataAction: 'submitClaim',  label: 'Submit' },
+                     { type: #FOR_ACTION, dataAction: 'approveClaim', label: 'Approve' },
+                     { type: #FOR_ACTION, dataAction: 'rejectClaim',  label: 'Reject' } ],
          selectionField: [ { position: 10 } ] }
   @EndUserText.label: 'Claim ID'
   ClaimID;

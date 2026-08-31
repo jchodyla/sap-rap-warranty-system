@@ -48,6 +48,10 @@ etag master LocalLastChangedAt
     validation Item~validateAmount;
   }
 
+  action ( features : instance ) submitClaim result [1] $self;
+  action ( features : instance ) approveClaim result [1] $self;
+  action ( features : instance ) rejectClaim result [1] $self;
+
   mapping for zwarranty_claim
   {
     ClaimUUID          = claim_uuid;

@@ -109,6 +109,14 @@ CLASS lhc_Claim DEFINITION INHERITING FROM cl_abap_behavior_handler.
       IMPORTING keys FOR claim~validatedates.
     METHODS validatecustomer FOR VALIDATE ON SAVE
       IMPORTING keys FOR claim~validatecustomer.
+    METHODS submitclaim FOR MODIFY
+      keys FOR ACTION claim~submitclaim RESULT result.
+    METHODS approveclaim FOR MODIFY
+      keys FOR ACTION claim~approveclaim RESULT result.
+    METHODS rejectclaim FOR MODIFY
+      keys FOR ACTION claim~rejectclaim RESULT result.
+    METHODS get_instance_features FOR INSTANCE FEATURES
+      IMPORTING keys REQUEST requested_features FOR Claim RESULT result.
 
 ENDCLASS.
 
@@ -210,6 +218,114 @@ CLASS lhc_Claim IMPLEMENTATION.
           TO reported-claim.
       ENDIF.
     ENDLOOP.
+  ENDMETHOD.
+
+    METHOD submitClaim.
+    MODIFY ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        UPDATE FIELDS ( OverallStatus )
+        WITH VALUE #( FOR key IN keys
+                      ( %tky          = key-%tky
+                        OverallStatus = 'S' ) ).
+
+    READ ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(claims).
+
+    result = VALUE #( FOR claim IN claims
+                      ( %tky   = claim-%tky
+                        %param = claim ) ).
+
+    LOOP AT claims INTO DATA(c).
+      APPEND VALUE #( %tky = c-%tky
+                      %msg = new_message_with_text(
+                               severity = if_abap_behv_message=>severity-success
+                               text     = 'Claim submitted for approval' ) )
+        TO reported-claim.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD approveClaim.
+    MODIFY ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        UPDATE FIELDS ( OverallStatus )
+        WITH VALUE #( FOR key IN keys
+                      ( %tky          = key-%tky
+                        OverallStatus = 'A' ) ).
+
+    READ ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(claims).
+
+    result = VALUE #( FOR claim IN claims
+                      ( %tky   = claim-%tky
+                        %param = claim ) ).
+
+    LOOP AT claims INTO DATA(c).
+      APPEND VALUE #( %tky = c-%tky
+                      %msg = new_message_with_text(
+                               severity = if_abap_behv_message=>severity-success
+                               text     = 'Claim approved' ) )
+        TO reported-claim.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD rejectClaim.
+    MODIFY ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        UPDATE FIELDS ( OverallStatus )
+        WITH VALUE #( FOR key IN keys
+                      ( %tky          = key-%tky
+                        OverallStatus = 'R' ) ).
+
+    READ ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(claims).
+
+    result = VALUE #( FOR claim IN claims
+                      ( %tky   = claim-%tky
+                        %param = claim ) ).
+
+    LOOP AT claims INTO DATA(c).
+      APPEND VALUE #( %tky = c-%tky
+                      %msg = new_message_with_text(
+                               severity = if_abap_behv_message=>severity-warning
+                               text     = 'Claim rejected' ) )
+        TO reported-claim.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD get_instance_features.
+    READ ENTITIES OF zr_warrantyclaim IN LOCAL MODE
+      ENTITY Claim
+        FIELDS ( OverallStatus )
+        WITH CORRESPONDING #( keys )
+      RESULT DATA(claims)
+      FAILED failed.
+
+    result = VALUE #( FOR claim IN claims
+                      ( %tky = claim-%tky
+
+                        %action-submitClaim =
+                          COND #( WHEN claim-OverallStatus = 'N'
+                                  THEN if_abap_behv=>fc-o-enabled
+                                  ELSE if_abap_behv=>fc-o-disabled )
+
+                        %action-approveClaim =
+                          COND #( WHEN claim-OverallStatus = 'S'
+                                  THEN if_abap_behv=>fc-o-enabled
+                                  ELSE if_abap_behv=>fc-o-disabled )
+
+                        %action-rejectClaim =
+                          COND #( WHEN claim-OverallStatus = 'S'
+                                  THEN if_abap_behv=>fc-o-enabled
+                                  ELSE if_abap_behv=>fc-o-disabled ) ) ).
   ENDMETHOD.
 
 ENDCLASS.

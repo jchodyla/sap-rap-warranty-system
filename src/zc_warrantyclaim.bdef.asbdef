@@ -13,8 +13,11 @@ define behavior for ZC_WarrantyClaim alias Claim
   use action Discard;
   use action Resume;
   use action Prepare;
+  use action submitClaim;
+  use action approveClaim;
+  use action rejectClaim;
 
-  use association _Item { create; }
+  use association _Item { create; with draft; }
 }
 
 define behavior for ZC_WarrantyItem alias Item
@@ -22,5 +25,5 @@ define behavior for ZC_WarrantyItem alias Item
   use update;
   use delete;
 
-  use association _Claim;
+  use association _Claim {with draft; }
 }
